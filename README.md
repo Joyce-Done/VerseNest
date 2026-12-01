@@ -1,46 +1,45 @@
 # VerseNest
 
-Private family Scripture-memory tracker with ChatGPT parent accounts, Verse-a-thon practice, lifetime memory history, and PDF exports. Built with React/Vinext on Sites, using D1 for account records and separate offline device copies for each parent.
+Family Scripture memory, verse-a-thon preparation, lifetime memory history, printable study sheets and flashcards. Standard Next.js App Router on Vercel, with Supabase email/Google authentication and PostgreSQL storage, and Stripe subscriptions.
 
-## Parent accounts and owner tools
+This branch is for review. No deployment or live database migration has been performed. Bible Junction is outside this repository's scope.
 
-Invited parents sign in with ChatGPT and create a parent profile. The account email comes from the authenticated platform identity. Updates are an optional unchecked choice during signup and can be withdrawn in Account & email preferences. Versioned consent events preserve the date, wording, email, and choice.
+## Develop and verify
 
-The confirmed owner can open Parent signups and export only consenting subscribers as CSV. This exports parent contact information, never children’s verse records. No email is sent automatically or connected to an email provider. Campaigns need an email service that handles unsubscribe links and suppression; refresh exports before each send.
-
-The Site remains owner-private until its access policy is explicitly changed. Creating signup functionality does not invite friends or open registration publicly. The server-only owner email in `src/server/accountApi.ts` must be reviewed if ownership changes.
-
-## Records and privacy
-
-Family API queries use authenticated Site user IDs. Requests from an already-open app are also checked against the expected account to prevent a save following a browser account switch. Browser keys are namespaced by parent ID. Only the confirmed original owner adopts the pre-signup legacy device copy; originals remain preserved. Other parents start with their own empty family.
-
-Online parent signup is required. A previously authenticated tab can use its account-scoped device copy offline. Keep occasional downloaded family backups, and do not clear browser data while sync is pending.
-
-## Validate
-
-Use Node.js 22 or newer (Node 24 for the SQLite-backed account tests):
+Use Node.js 24 and npm. `npm ci` installs the committed lockfile. Copy `.env.example` to `.env.local` and fill in a dedicated VerseNest Supabase project's public URL/key to use sign-in locally. Server billing and administrative operations additionally need the server-only credentials. Never commit credentials or private family exports.
 
 ```sh
 npm ci
 npm run dev
+npm run typecheck
 npm test
-npm run test:accounts
+npm run test:platform
+npm run test:db
+npm run test:routes
+npm run test:onboarding
 node --import tsx scripts/test-lifetime.ts
 npm run test:interactions
 npm run test:pdf
 npm run test:pdf-render
 npm run test:template-transfer
+npm run test:pwa-update
 npm run build
 npm run test:pwa
-npm run test:pwa-update
+npm start
 ```
 
-Account tests run the generated migrations against an isolated in-memory SQLite database and exercise the real route handlers. They test consent, withdrawal, owner authorization, pagination, family isolation, account-switch protection, device migration, signup UI, and owner controls. PDF tests check exact page identity across preview, download, and print. These checks do not replace real-device/browser QA.
+The build runs the real `next build --webpack` and generates the service worker in `public/sw.js` using `.next/static` assets. Webpack supports the existing bundled PDF.js preview. There is no Vinext, Vite, Worker entry point, D1 runtime binding, ChatGPT authentication header, or static-export requirement in the Vercel application. The retained `drizzle/` files document the old SQLite schema only. `.openai/hosting.json` retains the original Site identity as provenance, not a Vercel deployment target.
 
-## Hosting and storage
+## Authentication, data, and payment
 
-The existing identity and DB binding are in `.openai/hosting.json`. Deploy the supported Worker build with the Sites workflow; migrations live in `drizzle/`. Do not deploy `dist/client` alone or change the Site audience as part of a code update.
+Supabase cookie sessions are refreshed through Next.js Proxy. Every private API verifies the user with Supabase Auth; caller-provided identity headers are ignored. PostgreSQL row-level security isolates families. Narrow database functions protect profile/consent writes and atomically save family revisions and prior versions.
 
-## Install on a phone
+Each Supabase account receives one seven-day trial, created server-side. No Stripe customer or card is needed for trial signup. After expiry, database writes require a current active subscription; private reads and backup downloads remain available. Device copies are never erased because a subscription expires. Offline device copies are for practice and recovery; they cannot authorize cloud writes. The UI checks subscription access on focus, reconnect, and once a minute.
 
-Open the private URL online, sign in, and complete parent signup. On iPhone, use Safari → Share → Add to Home Screen. Complete a first online launch before testing offline. Installing may use a separate browser storage context; online account storage restores completed saves on the new device context.
+Stripe price IDs are configured server-side in `STRIPE_PRICE_MONTHLY` and/or `STRIPE_PRICE_YEARLY`; the UI reads the actual recurring prices from Stripe. Checkout accepts only these plan names, creates/reuses the account's Stripe customer, and prevents duplicate concurrent checkout creation using Stripe idempotency. Signed subscription webhooks fetch current subscription state and update access in the database. Checkout redirects alone never unlock access. The Customer Portal handles billing updates and cancellation. Billing starts when a paid plan is purchased; the app trial is not restarted in Checkout.
+
+See [setup](docs/VERCEL_SETUP.md), [record migration](docs/DATA_MIGRATION.md), and [review and validation](docs/REVIEW.md).
+
+## Original history
+
+The GitHub repository retains its original source history bundle at `docs/history/VerseNest-history.bundle`. The original live Site and its database remain unchanged. New code should be reviewed and configured before any cutover.

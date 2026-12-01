@@ -6,7 +6,7 @@ import { mkdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 // Compile the production-only branch to exercise worker replacement feedback.
 mkdirSync('tmp/tests',{recursive:true});
-await build({entryPoints:['src/components/PwaControls.tsx'],outfile:'tmp/tests/pwa-controls.mjs',bundle:true,format:'esm',platform:'node',external:['react'],define:{'import.meta.env.PROD':'true'}});
+await build({entryPoints:['src/components/PwaControls.tsx'],outfile:'tmp/tests/pwa-controls.mjs',bundle:true,format:'esm',platform:'node',external:['react'],define:{'process.env.NODE_ENV':'"production"'}});
 const {PwaControls}=await import(pathToFileURL(process.cwd()+'/tmp/tests/pwa-controls.mjs').href);
 Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true});
 let reloads=0,confirmations=0;

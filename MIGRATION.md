@@ -1,20 +1,10 @@
-# VerseNest GitHub handoff
+# VerseNest migration status
 
-This repository contains the complete tested source export from the existing VerseNest Site, including frontend, API routes, database schema and migrations, branding, print/PDF support, tests, and build helpers.
+This branch prepares the standard Next.js/Vercel implementation for review. It does not perform a deployment or live record transfer.
 
-See [the handoff guide](docs/GITHUB_HANDOFF.md) for setup and hosting requirements. GitHub stores the source; the live application remains at https://versenest-family.star-joyce23.chatgpt.site . Production family records and collected emails remain in the protected live database and are not included here. GitHub changes do not automatically deploy.
+- Setup: [docs/VERCEL_SETUP.md](docs/VERCEL_SETUP.md)
+- Safe record transfer and rollback: [docs/DATA_MIGRATION.md](docs/DATA_MIGRATION.md)
+- Changes, checks, and verification limits: [docs/REVIEW.md](docs/REVIEW.md)
+- Original Git history: [docs/history/VerseNest-history.bundle](docs/history/VerseNest-history.bundle)
 
-## Original source history
-
-The complete original Sites Git history (12 source versions), plus the tested export preparation commit, is preserved in [VerseNest-history.bundle](docs/history/VerseNest-history.bundle).
-
-To restore that history as a local repository:
-
-```sh
-git clone docs/history/VerseNest-history.bundle VerseNest-restored
-cd VerseNest-restored
-npm ci
-npm run build
-```
-
-The GitHub main branch contains the imported working source; the original commit ancestry is preserved in the bundle.
+The original live Site and database remain unchanged. No production family data or credentials belong in this repository. Bible Junction is outside this work.

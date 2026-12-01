@@ -13,7 +13,7 @@ export class FamilyCloudStorage implements IStorageAdapter {
   private accountId:string|null=null;
   state:SyncState={status:'loading',updatedAt:null,message:'Opening your private family records…'};
   constructor(private local:Storage|undefined=browserStorage(),private send:typeof fetch=(input,init)=>fetch(input,init)){}
-  bindAccount(userId:string,migrateLegacy=false){
+  bindAccount(userId:string,migrateLegacy=false,legacyOwnerId?:string){
     if(this.accountId===userId)return;
     if(this.accountId||this.initialized)throw new Error('The account changed. Reload VerseNest to open the correct family.');
     if(!userId||!this.local)throw new Error('Sign in and enable device storage to open your family.');
@@ -21,6 +21,12 @@ export class FamilyCloudStorage implements IStorageAdapter {
     if(migrateLegacy&&!device.getItem(prefix+'legacy_migrated')){
       for(const key of [DATA,META,SAFETY]){const value=device.getItem(key);if(value!==null&&device.getItem(prefix+key)===null)device.setItem(prefix+key,value);}
       device.setItem(prefix+'legacy_migrated','1');
+    }
+    // A server-verified mapping may copy an old account namespace on the same origin.
+    // Keep all original keys, and let revision checks detect any remote conflict.
+    if(legacyOwnerId){
+      const oldPrefix=`versenest_account_${encodeURIComponent(legacyOwnerId)}:`;
+      for(const key of [DATA,META,SAFETY]){const value=device.getItem(oldPrefix+key);if(value!==null&&device.getItem(prefix+key)===null)device.setItem(prefix+key,value);}
     }
     // Legacy records stay untouched; only the confirmed original owner adopts them.
     this.local={getItem:key=>device.getItem(prefix+key),setItem:(key,value)=>device.setItem(prefix+key,value),removeItem:key=>device.removeItem(prefix+key)} as Storage;
@@ -34,6 +40,7 @@ export class FamilyCloudStorage implements IStorageAdapter {
     const response=await this.send('/api/family',{method,credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json',...(this.accountId?{'X-VerseNest-Account':this.accountId}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(6000)});
     if(response.status===403){this.report('signin','The signed-in account changed. Reload VerseNest. Your device copy is preserved.');throw new Error('signin');}
     if(response.status===401){this.report('signin','Sign in again to sync. Your device copy is preserved.');throw new Error('signin');}
+    if(response.status===402){this.report('pending','Your trial has ended. Your device copy is saved. Subscribe in Account settings to sync.');throw new Error('subscription');}
     if(response.status===409){this.conflict=true;this.report('conflict','Another device has newer changes. Both copies are preserved.');throw new Error('conflict');}
     if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))throw new Error('offline');
     return response.json() as Promise<{data?:unknown;revision:number;updatedAt?:string}>;
@@ -55,7 +62,7 @@ export class FamilyCloudStorage implements IStorageAdapter {
         if(local){this.pending=true;this.writeMeta();await this.push();}
         else this.report('synced','Your private account is ready');
       }
-    }catch(error){if(!['signin','conflict'].includes((error as Error).message))this.report('pending','Saved on this device. Account sync will retry when connected.');}
+    }catch(error){if(!['signin','conflict','subscription'].includes((error as Error).message))this.report('pending','Saved on this device. Account sync will retry when connected.');}
   }
   async getItem(key:string){this.initialized??=this.initialize();await this.initialized;return this.local?.getItem(key)??null;}
   async setItem(key:string,value:string){
@@ -71,7 +78,7 @@ export class FamilyCloudStorage implements IStorageAdapter {
     const raw=this.local?.getItem(DATA);if(!raw||!this.pending)return;
     this.report('pending','Saved on this device · syncing…');
     try {const result=await this.request('PUT',{data:validateFamily(JSON.parse(raw)),revision:this.revision});this.revision=result.revision;this.pending=this.local?.getItem(DATA)!==raw;this.writeMeta();this.report(this.pending?'pending':'synced',this.pending?'Saved on this device · syncing…':'Saved to your private account',result.updatedAt);}
-    catch(error){if(!['signin','conflict'].includes((error as Error).message))this.report('pending','Saved on this device. Account sync will retry when connected.');}
+    catch(error){if(!['signin','conflict','subscription'].includes((error as Error).message))this.report('pending','Saved on this device. Account sync will retry when connected.');}
   }
   async sync(){this.initialized??=this.initialize();await this.initialized;if(this.conflict)return;if(this.pending)await this.push();else{this.initialized=this.initialize();await this.initialized;}}
   async resolve(use:'account'|'device'){

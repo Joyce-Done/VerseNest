@@ -12,14 +12,18 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - run: npx tsc --noEmit
+      - run: npm run typecheck
       - run: npm test
-      - run: npm run test:accounts
+      - run: npm run test:platform
+      - run: npm run test:db
+      - run: npm run test:migration
+      - run: npm run test:routes
       - run: npm run test:onboarding
       - run: node --import tsx scripts/test-lifetime.ts
       - run: npm run test:interactions
       - run: npm run test:pdf
       - run: npm run test:pdf-render
       - run: npm run test:template-transfer
+      - run: npm run test:pwa-update
       - run: npm run build
       - run: npm run test:pwa

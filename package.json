@@ -17,43 +17,41 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test:platform": "node --import tsx --test tests/platform.test.ts",
-    "test:db": "node --import tsx --test tests/database.test.ts",
-    "test:routes": "node --import tsx --test tests/routes.test.ts",
     "test:pwa": "node tests/pwa.test.mjs",
-    "test:migration": "node --import tsx --test tests/migration.test.ts"
+    "test:firebase": "node --import tsx --test tests/firebase*.test.ts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
+    "clsx": "2.1.1",
+    "firebase": "13.5.0",
+    "firebase-admin": "14.6.0",
     "jszip": "^3.10.1",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
+    "next": "16.3.4",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^5.6.205",
     "react": "19.2.6",
     "react-dom": "19.2.6",
-    "next": "16.3.4",
-    "clsx": "2.1.1",
-    "tailwind-merge": "3.6.0",
-    "zod": "^3.25.76",
-    "@supabase/ssr": "^0.8.0",
-    "@supabase/supabase-js": "^2.89.0",
+    "server-only": "^0.0.1",
     "stripe": "^20.0.0",
-    "server-only": "^0.0.1"
+    "tailwind-merge": "3.6.0",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "@napi-rs/canvas": "0.1.100",
+    "@tailwindcss/postcss": "4.2.1",
     "@types/node": "^22.14.0",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
     "@types/react-test-renderer": "^19.3.0",
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.28.2",
     "react-test-renderer": "19.2.6",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.21.0",
-    "typescript": "5.9.3",
-    "@tailwindcss/postcss": "4.2.1",
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3",
-    "@electric-sql/pglite": "^0.3.14",
-    "@napi-rs/canvas": "0.1.100"
+    "typescript": "5.9.3"
   },
   "engines": {
     "node": "24.x"

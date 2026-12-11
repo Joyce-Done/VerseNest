@@ -1,3 +1,3 @@
-import {serverClient} from '../../../lib/supabase/server';
-import {route,origin,json,check} from '../../../lib/platform/http';
-export const POST=route(async request=>{origin(request);const {error}=await (await serverClient()).auth.signOut();check(error);return json({ok:true});});
+import {cookies} from 'next/headers';
+import {route,origin,json} from '../../../lib/platform/http';
+export const POST=route(async request=>{origin(request);(await cookies()).set('__session','',{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:0});return json({ok:true});});

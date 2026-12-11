@@ -34,11 +34,11 @@
     "app/**/*.tsx",
     "src/**/*.ts",
     "src/**/*.tsx",
-    "lib/supabase/**/*.ts",
     "lib/platform/**/*.ts",
     "proxy.ts",
     ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
+    ".next/dev/types/**/*.ts",
+    "lib/firebase/**/*.ts"
   ],
   "exclude": [
     "node_modules",

@@ -1,0 +1,1 @@
+{"indexes":[{"collectionGroup":"parent_profiles","queryScope":"COLLECTION","fields":[{"fieldPath":"marketing_opt_in","order":"ASCENDING"},{"fieldPath":"user_id","order":"ASCENDING"}]}],"fieldOverrides":[{"collectionGroup":"chunks","fieldPath":"value","indexes":[]}]}

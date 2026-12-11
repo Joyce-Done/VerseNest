@@ -3,6 +3,8 @@ import React,{useEffect,useState} from 'react';
 import {CONSENT_TEXT,CONSENT_VERSION,type AccountInfo,type ParentRow} from '../accountTypes';
 import {familyCloudStorage} from '../cloudStorage';
 import {Billing} from './Billing';
+import {signOut as firebaseSignOut} from 'firebase/auth';
+import {browserAuth} from '../../lib/firebase/browser';
 import {subscriberCsv} from '../parentCsv';
 const CACHE='versenest_signed_in_tab_v1';
 async function readJson(response:Response){const data=await response.json() as any;if(!response.ok)throw new Error(data.error||'Could not open your account.');return data;}
@@ -20,7 +22,7 @@ export function ParentAdmin({onClose}:{onClose:()=>void}){
 }
 export function ParentAccountGate({children}:{children:React.ReactNode}){
  const[account,setAccount]=useState<AccountInfo|null>(null),[checked,setChecked]=useState(false),[error,setError]=useState(''),[signin,setSignin]=useState(false),[settings,setSettings]=useState(false),[admin,setAdmin]=useState(false),[offline,setOffline]=useState(false);
- async function signOut(){try{await readJson(await fetch('/auth/signout',{method:'POST'}));sessionStorage.removeItem(CACHE);window.location.assign('/login');}catch(e){setError((e as Error).message);}}
+ async function signOut(){try{await readJson(await fetch('/auth/signout',{method:'POST'}));try{await firebaseSignOut(browserAuth());}catch{}sessionStorage.removeItem(CACHE);window.location.assign('/login');}catch(e){setError((e as Error).message);}}
  function accept(info:AccountInfo){familyCloudStorage.bindAccount(info.userId,false,info.legacyOwnerId??undefined);setAccount(info);setChecked(true);setError('');setSignin(false);try{sessionStorage.setItem(CACHE,JSON.stringify(info));}catch{}}
  async function check(){try{const response=await fetch('/api/account',{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(8000)});if(response.status===401){setAccount(null);setSignin(true);setChecked(true);try{sessionStorage.removeItem(CACHE);}catch{}return;}const info=await readJson(response) as AccountInfo;if(account&&account.userId!==info.userId){window.location.reload();return;}accept(info);setOffline(false);}catch(cause){let cached:AccountInfo|null=null;try{cached=JSON.parse(sessionStorage.getItem(CACHE)||'null');}catch{}if(!navigator.onLine&&cached?.profile&&cached.billing){cached.billing!.hasAccess=Date.parse(cached.billing!.accessUntil)>Date.now();accept(cached);setOffline(true);}else{setError((cause as Error).message);setChecked(true);}}}
  useEffect(()=>{void check();},[]);

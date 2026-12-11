@@ -115,7 +115,7 @@ export async function createVersePdf(options: PdfDocumentOptions, suppliedFont?:
     }
   } else {
     const margin=36,contentWidth=width-72;
-    let page:PDFPage,y:number;
+    let page!:PDFPage,y=0;
     const checklist=options.format === 'checklist';
     const heading=checklist ? 'Verse-a-thon Tracking Checklist' : 'Scripture Memory Study Sheet';
     const columns=checklist ? [28,50,contentWidth*.42,60,contentWidth-138-contentWidth*.42] : [options.orientation === 'portrait' ? 126 : 156,contentWidth-(options.orientation === 'portrait' ? 126 : 156)-78,78];

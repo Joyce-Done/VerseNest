@@ -478,7 +478,7 @@ export async function runPhase1VerificationSuite(): Promise<TestResult[]> {
       date_mastered: null,
       status_history: [{ status: 'Learning', date: new Date().toISOString() }],
       copied_from_verse_id: null,
-      notes: null,
+      notes: undefined,
     };
 
     const speechText = formatVerseForSpeech(testVerseSample);

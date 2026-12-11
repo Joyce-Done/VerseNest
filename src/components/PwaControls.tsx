@@ -42,7 +42,7 @@ export function PwaControls() {
       installing = registration?.installing ?? null;
       installing?.addEventListener('statechange', inspectWorker);
     };
-    if (import.meta.env.PROD && 'serviceWorker' in navigator && window.isSecureContext) {
+    if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator && window.isSecureContext) {
       navigator.serviceWorker.addEventListener('controllerchange', onController);
       navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(reg => {
         if (!alive) return;

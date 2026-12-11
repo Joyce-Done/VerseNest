@@ -7,7 +7,7 @@ This branch adapts the existing Next.js application to Firebase Authentication a
 - Original Sites project: `appgprj_6acdae19addc8191a8df17248f8022fb`, published with public audience.
 - Vercel team `faith-fueled`: `verse_nest` has no deployments; `verse-nest` latest production deployment is `ERROR`. Both report Node 26; this application's engine is Node 24.
 - Existing Supabase VerseNest project is paused. It is not required by this Firebase branch.
-- Firebase console is accessible under `rosenbergpublishing@gmail.com`, with no projects shown. The owner selected **star.joyce23@gmail.com** for VerseNest. Access under that account and project selection/creation are pending.
+- The owner’s latest selection is **rosenbergpublishing@gmail.com**, replacing the earlier star.joyce23@gmail.com choice. Firebase console access under the publishing account was observed earlier, with no projects shown at that time; current project selection/creation and configuration remain unverified.
 - Firebase plugin access is not installed in this conversation. Vercel access is confirmed. Do not confuse those grants.
 - No Firebase project, production rules, credentials, payment setup, import, DNS change, or customer launch has been completed by this branch.
 
